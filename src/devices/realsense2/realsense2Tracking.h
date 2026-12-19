@@ -9,6 +9,8 @@
 #ifndef REALSENSE2TRACKING_H
 #define REALSENSE2TRACKING_H
 
+#include <yarp/conf/version.h>
+
 #include <yarp/os/PeriodicThread.h>
 
 #include <yarp/dev/DeviceDriver.h>
@@ -59,47 +61,94 @@ private:
 
 public:
     /* IThreeAxisGyroscopes methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    yarp::dev::ReturnValue getNrOfThreeAxisGyroscopes(std::size_t & num) const override;
+    yarp::dev::MAS_status getThreeAxisGyroscopeStatus(std::size_t sens_index) const override;
+    yarp::dev::ReturnValue getThreeAxisGyroscopeName(std::size_t sens_index, std::string & name) const override;
+    yarp::dev::ReturnValue getThreeAxisGyroscopeFrameName(std::size_t sens_index, std::string & frameName) const override;
+    yarp::dev::ReturnValue getThreeAxisGyroscopeMeasure(std::size_t sens_index, yarp::sig::Vector & out, double & timestamp) const override;
+#else
     size_t getNrOfThreeAxisGyroscopes() const override;
     yarp::dev::MAS_status getThreeAxisGyroscopeStatus(size_t sens_index) const override;
     bool getThreeAxisGyroscopeName(size_t sens_index, std::string& name) const override;
     bool getThreeAxisGyroscopeFrameName(size_t sens_index, std::string& frameName) const override;
     bool getThreeAxisGyroscopeMeasure(size_t sens_index, yarp::sig::Vector& out, double& timestamp) const override;
+#endif
 
     /* IThreeAxisLinearAccelerometers methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    yarp::dev::ReturnValue getNrOfThreeAxisLinearAccelerometers(std::size_t & num) const override;
+    yarp::dev::MAS_status getThreeAxisLinearAccelerometerStatus(std::size_t sens_index) const override;
+    yarp::dev::ReturnValue getThreeAxisLinearAccelerometerName(std::size_t sens_index, std::string & name) const override;
+    yarp::dev::ReturnValue getThreeAxisLinearAccelerometerFrameName(std::size_t sens_index, std::string & frameName) const override;
+    yarp::dev::ReturnValue getThreeAxisLinearAccelerometerMeasure(std::size_t sens_index, yarp::sig::Vector & out, double & timestamp) const override;
+#else
     size_t getNrOfThreeAxisLinearAccelerometers() const override;
     yarp::dev::MAS_status getThreeAxisLinearAccelerometerStatus(size_t sens_index) const override;
     bool getThreeAxisLinearAccelerometerName(size_t sens_index, std::string& name) const override;
     bool getThreeAxisLinearAccelerometerFrameName(size_t sens_index, std::string& frameName) const override;
     bool getThreeAxisLinearAccelerometerMeasure(size_t sens_index, yarp::sig::Vector& out, double& timestamp) const override;
+#endif
 
     /* IThreeAxisAngularAccelerometers methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    yarp::dev::ReturnValue getNrOfThreeAxisAngularAccelerometers(std::size_t & num) const override;
+    yarp::dev::MAS_status getThreeAxisAngularAccelerometerStatus(std::size_t sens_index) const override;
+    yarp::dev::ReturnValue getThreeAxisAngularAccelerometerName(std::size_t sens_index, std::string & name) const override;
+    yarp::dev::ReturnValue getThreeAxisAngularAccelerometerFrameName(std::size_t sens_index, std::string & frameName) const override;
+    yarp::dev::ReturnValue getThreeAxisAngularAccelerometerMeasure(std::size_t sens_index, yarp::sig::Vector & out, double & timestamp) const override;
+#else
     size_t getNrOfThreeAxisAngularAccelerometers() const override;
     yarp::dev::MAS_status getThreeAxisAngularAccelerometerStatus(size_t sens_index) const override;
     bool getThreeAxisAngularAccelerometerName(size_t sens_index, std::string& name) const override;
     bool getThreeAxisAngularAccelerometerFrameName(size_t sens_index, std::string& frameName) const override;
     bool getThreeAxisAngularAccelerometerMeasure(size_t sens_index, yarp::sig::Vector& out, double& timestamp) const override;
+#endif
 
     /* IOrientationSensors methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    yarp::dev::ReturnValue getNrOfOrientationSensors(std::size_t & num) const override;
+    yarp::dev::MAS_status getOrientationSensorStatus(std::size_t sens_index) const override;
+    yarp::dev::ReturnValue getOrientationSensorName(std::size_t sens_index, std::string & name) const override;
+    yarp::dev::ReturnValue getOrientationSensorFrameName(std::size_t sens_index, std::string & frameName) const override;
+    yarp::dev::ReturnValue getOrientationSensorMeasureAsRollPitchYaw(std::size_t sens_index, yarp::sig::Vector & rpy, double & timestamp) const override;
+#else
     size_t getNrOfOrientationSensors() const override;
     yarp::dev::MAS_status getOrientationSensorStatus(size_t sens_index) const override;
     bool getOrientationSensorName(size_t sens_index, std::string& name) const override;
     bool getOrientationSensorFrameName(size_t sens_index, std::string& frameName) const override;
     bool getOrientationSensorMeasureAsRollPitchYaw(size_t sens_index, yarp::sig::Vector& rpy, double& timestamp) const override;
+#endif
 
     /* IPositionSensors methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    yarp::dev::ReturnValue getNrOfPositionSensors(std::size_t & num) const override;
+    yarp::dev::MAS_status getPositionSensorStatus(std::size_t sens_index) const override;
+    yarp::dev::ReturnValue getPositionSensorName(std::size_t sens_index, std::string & name) const override;
+    yarp::dev::ReturnValue getPositionSensorFrameName(std::size_t sens_index, std::string & frameName) const override;
+    yarp::dev::ReturnValue getPositionSensorMeasure(std::size_t sens_index, yarp::sig::Vector & xyz, double & timestamp) const override;
+#else
     size_t getNrOfPositionSensors() const override;
     yarp::dev::MAS_status getPositionSensorStatus(size_t sens_index) const override;
     bool getPositionSensorName(size_t sens_index, std::string& name) const override;
     bool getPositionSensorFrameName(size_t sens_index, std::string& frameName) const override;
     bool getPositionSensorMeasure(size_t sens_index, yarp::sig::Vector& xyz, double& timestamp) const override;
+#endif
 
     /* ILinearVelocitySensors methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    yarp::dev::ReturnValue getNrOfLinearVelocitySensors(std::size_t & num) const override;
+    yarp::dev::MAS_status getLinearVelocitySensorStatus(std::size_t sens_index) const override;
+    yarp::dev::ReturnValue getLinearVelocitySensorName(std::size_t sens_index, std::string & name) const override;
+    yarp::dev::ReturnValue getLinearVelocitySensorFrameName(std::size_t sens_index, std::string & frameName) const override;
+    yarp::dev::ReturnValue getLinearVelocitySensorMeasure(std::size_t sens_index, yarp::sig::Vector & xyz, double & timestamp) const override;
+#else
     size_t getNrOfLinearVelocitySensors() const override;
     yarp::dev::MAS_status getLinearVelocitySensorStatus(size_t sens_index) const override;
     bool getLinearVelocitySensorName(size_t sens_index, std::string& name) const override;
     bool getLinearVelocitySensorFrameName(size_t sens_index, std::string& frameName) const override;
     bool getLinearVelocitySensorMeasure(size_t sens_index, yarp::sig::Vector& xyz, double& timestamp) const override;
-
+#endif
 
 #if 0
     /* IPoseSensors methods */

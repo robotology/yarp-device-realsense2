@@ -229,10 +229,18 @@ bool realsense2Tracking::close()
 
 //---------------------------------------------------------------------------------------------------------------
 /* IThreeAxisGyroscopes methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getNrOfThreeAxisGyroscopes(std::size_t & nr) const
+{
+    nr = 1;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 size_t realsense2Tracking::getNrOfThreeAxisGyroscopes() const
 {
     return 1;
 }
+#endif
 
 yarp::dev::MAS_status realsense2Tracking::getThreeAxisGyroscopeStatus(size_t sens_index) const
 {
@@ -240,24 +248,50 @@ yarp::dev::MAS_status realsense2Tracking::getThreeAxisGyroscopeStatus(size_t sen
     return yarp::dev::MAS_status::MAS_OK;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getThreeAxisGyroscopeName(std::size_t sens_index, std::string & name) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    name = m_inertial_sensor_name_prefix + "/" + m_gyro_sensor_tag;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getThreeAxisGyroscopeName(size_t sens_index, std::string& name) const
 {
     if (sens_index != 0) { return false; }
     name = m_inertial_sensor_name_prefix + "/" + m_gyro_sensor_tag;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getThreeAxisGyroscopeFrameName(std::size_t sens_index, std::string & frameName) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    frameName = m_gyroFrameName;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getThreeAxisGyroscopeFrameName(size_t sens_index, std::string& frameName) const
 {
     if (sens_index != 0) { return false; }
     frameName = m_gyroFrameName;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getThreeAxisGyroscopeMeasure(std::size_t sens_index, yarp::sig::Vector & out, double & timestamp) const
+#else
 bool realsense2Tracking::getThreeAxisGyroscopeMeasure(size_t sens_index, yarp::sig::Vector& out, double& timestamp) const
+#endif
 {
     if (sens_index != 0) {
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_input_out_of_bounds;
+#else
         return false;
+#endif
     }
 
     std::lock_guard<std::mutex> guard(m_mutex);
@@ -270,7 +304,11 @@ bool realsense2Tracking::getThreeAxisGyroscopeMeasure(size_t sens_index, yarp::s
     {
         yCError(REALSENSE2TRACKING) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
         m_lastError = e.what();
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_method_failed;
+#else
         return false;
+#endif
     }
     auto fg = dataframe.first_or_default(RS2_STREAM_GYRO, RS2_FORMAT_MOTION_XYZ32F);
     rs2::motion_frame gyro = fg.as<rs2::motion_frame>();
@@ -282,16 +320,28 @@ bool realsense2Tracking::getThreeAxisGyroscopeMeasure(size_t sens_index, yarp::s
     out[0] = m_last_gyro.x;
     out[1] = m_last_gyro.y;
     out[2] = m_last_gyro.z;
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    return yarp::dev::ReturnValue_ok;
+#else
     return true;
+#endif
 }
 
 //-------------------------------------------------------------------------------------------------------
 
 /* IThreeAxisLinearAccelerometers methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getNrOfThreeAxisLinearAccelerometers(std::size_t & nr) const
+{
+    nr = 1;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 size_t realsense2Tracking::getNrOfThreeAxisLinearAccelerometers() const
 {
     return 1;
 }
+#endif
 
 yarp::dev::MAS_status realsense2Tracking::getThreeAxisLinearAccelerometerStatus(size_t sens_index) const
 {
@@ -299,23 +349,51 @@ yarp::dev::MAS_status realsense2Tracking::getThreeAxisLinearAccelerometerStatus(
     return yarp::dev::MAS_status::MAS_OK;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getThreeAxisLinearAccelerometerName(std::size_t sens_index, std::string & name) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    name = m_inertial_sensor_name_prefix + "/" + m_accel_sensor_tag;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getThreeAxisLinearAccelerometerName(size_t sens_index, std::string& name) const
 {
     if (sens_index != 0) { return false; }
     name = m_inertial_sensor_name_prefix + "/" + m_accel_sensor_tag;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getThreeAxisLinearAccelerometerFrameName(std::size_t sens_index, std::string & frameName) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    frameName = m_accelFrameName;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getThreeAxisLinearAccelerometerFrameName(size_t sens_index, std::string& frameName) const
 {
     if (sens_index != 0) { return false; }
     frameName = m_accelFrameName;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getThreeAxisLinearAccelerometerMeasure(std::size_t sens_index, yarp::sig::Vector & out, double & timestamp) const
+#else
 bool realsense2Tracking::getThreeAxisLinearAccelerometerMeasure(size_t sens_index, yarp::sig::Vector& out, double& timestamp) const
+#endif
 {
-    if (sens_index != 0) { return false; }
+    if (sens_index != 0) {
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_input_out_of_bounds;
+#else
+        return false;
+#endif
+    }
 
     std::lock_guard<std::mutex> guard(m_mutex);
     rs2::frameset dataframe;
@@ -327,7 +405,11 @@ bool realsense2Tracking::getThreeAxisLinearAccelerometerMeasure(size_t sens_inde
     {
         yCError(REALSENSE2TRACKING) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
         m_lastError = e.what();
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_method_failed;
+#else
         return false;
+#endif
     }
     auto fa = dataframe.first_or_default(RS2_STREAM_ACCEL, RS2_FORMAT_MOTION_XYZ32F);
     rs2::motion_frame accel = fa.as<rs2::motion_frame>();
@@ -339,14 +421,26 @@ bool realsense2Tracking::getThreeAxisLinearAccelerometerMeasure(size_t sens_inde
     out[0] = m_last_accel.x;
     out[1] = m_last_accel.y;
     out[2] = m_last_accel.z;
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    return yarp::dev::ReturnValue_ok;
+#else
     return true;
+#endif
 }
 
 /* IThreeAxisAngularAcclerometer Sensors methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getNrOfThreeAxisAngularAccelerometers(std::size_t & nr) const
+{
+    nr = 1;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 size_t realsense2Tracking::getNrOfThreeAxisAngularAccelerometers() const
 {
     return 1;
 }
+#endif
 
 yarp::dev::MAS_status realsense2Tracking::getThreeAxisAngularAccelerometerStatus(size_t sens_index) const
 {
@@ -354,24 +448,51 @@ yarp::dev::MAS_status realsense2Tracking::getThreeAxisAngularAccelerometerStatus
     return yarp::dev::MAS_status::MAS_OK;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getThreeAxisAngularAccelerometerName(std::size_t sens_index, std::string & name) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    name = m_inertial_sensor_name_prefix + "/" + m_pose_sensor_tag;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getThreeAxisAngularAccelerometerName(size_t sens_index, std::string& name) const
 {
     if (sens_index != 0) { return false; }
     name = m_inertial_sensor_name_prefix + "/" + m_pose_sensor_tag;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getThreeAxisAngularAccelerometerFrameName(std::size_t sens_index, std::string & frameName) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    frameName = m_poseFrameName;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getThreeAxisAngularAccelerometerFrameName(size_t sens_index, std::string& frameName) const
 {
     if (sens_index != 0) { return false; }
     frameName = m_poseFrameName;
     return true;
 }
+#endif
 
-
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getThreeAxisAngularAccelerometerMeasure(std::size_t sens_index, yarp::sig::Vector & out, double & timestamp) const
+#else
 bool realsense2Tracking::getThreeAxisAngularAccelerometerMeasure(size_t sens_index, yarp::sig::Vector& out, double& timestamp) const
+#endif
 {
-    if (sens_index != 0) { return false; }
+    if (sens_index != 0) {
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_input_out_of_bounds;
+#else
+        return false;
+#endif
+    }
 
     std::lock_guard<std::mutex> guard(m_mutex);
     rs2::frameset dataframe;
@@ -383,7 +504,11 @@ bool realsense2Tracking::getThreeAxisAngularAccelerometerMeasure(size_t sens_ind
     {
         yCError(REALSENSE2TRACKING) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
         m_lastError = e.what();
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_method_failed;
+#else
         return false;
+#endif
     }
     auto fa = dataframe.first_or_default(RS2_STREAM_POSE);
     rs2::pose_frame pose = fa.as<rs2::pose_frame>();
@@ -396,7 +521,11 @@ bool realsense2Tracking::getThreeAxisAngularAccelerometerMeasure(size_t sens_ind
     out[1] = m_last_pose.angular_acceleration.y;
     out[2] = m_last_pose.angular_acceleration.z;
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    return yarp::dev::ReturnValue_ok;
+#else
     return true;
+#endif
 }
 
 
@@ -404,10 +533,18 @@ bool realsense2Tracking::getThreeAxisAngularAccelerometerMeasure(size_t sens_ind
 //-------------------------------------------------------------------------------------------------------
 
 /* IOrientationSensors methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getNrOfOrientationSensors(std::size_t & nr) const
+{
+    nr = 1;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 size_t realsense2Tracking::getNrOfOrientationSensors() const
 {
     return 1;
 }
+#endif
 
 yarp::dev::MAS_status realsense2Tracking::getOrientationSensorStatus(size_t sens_index) const
 {
@@ -415,24 +552,51 @@ yarp::dev::MAS_status realsense2Tracking::getOrientationSensorStatus(size_t sens
     return yarp::dev::MAS_status::MAS_OK;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getOrientationSensorName(std::size_t sens_index, std::string & name) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    name = m_inertial_sensor_name_prefix + "/" + m_orientation_sensor_tag;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getOrientationSensorName(size_t sens_index, std::string& name) const
 {
     if (sens_index != 0) { return false; }
     name = m_inertial_sensor_name_prefix + "/" + m_orientation_sensor_tag;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getOrientationSensorFrameName(std::size_t sens_index, std::string & frameName) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    frameName = m_orientationFrameName;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getOrientationSensorFrameName(size_t sens_index, std::string& frameName) const
 {
     if (sens_index != 0) { return false; }
     frameName = m_orientationFrameName;
     return true;
 }
+#endif
 
-
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getOrientationSensorMeasureAsRollPitchYaw(std::size_t sens_index, yarp::sig::Vector & rpy, double & timestamp) const
+#else
 bool realsense2Tracking::getOrientationSensorMeasureAsRollPitchYaw(size_t sens_index, yarp::sig::Vector& rpy, double& timestamp) const
+#endif
 {
-    if (sens_index != 0) { return false; }
+    if (sens_index != 0) {
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_input_out_of_bounds;
+#else
+        return false;
+#endif
+    }
 
     std::lock_guard<std::mutex> guard(m_mutex);
     rs2::frameset dataframe;
@@ -444,7 +608,11 @@ bool realsense2Tracking::getOrientationSensorMeasureAsRollPitchYaw(size_t sens_i
     {
         yCError(REALSENSE2TRACKING) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
         m_lastError = e.what();
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_method_failed;
+#else
         return false;
+#endif
     }
     auto fa = dataframe.first_or_default(RS2_STREAM_POSE);
     rs2::pose_frame pose = fa.as<rs2::pose_frame>();
@@ -459,16 +627,28 @@ bool realsense2Tracking::getOrientationSensorMeasureAsRollPitchYaw(size_t sens_i
     rpy[0] = 0 + rpy_temp[0] * 180 / M_PI; //here we can eventually adjust the sign and/or sum an offset
     rpy[1] = 0 + rpy_temp[1] * 180 / M_PI;
     rpy[2] = 0 + rpy_temp[2] * 180 / M_PI;
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    return yarp::dev::ReturnValue_ok;
+#else
     return true;
+#endif
 }
 
 //-------------------------------------------------------------------------------------------------------
 
 /* IPositionSensors methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getNrOfPositionSensors(std::size_t & nr) const
+{
+    nr = 1;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 size_t realsense2Tracking::getNrOfPositionSensors() const
 {
     return 1;
 }
+#endif
 
 yarp::dev::MAS_status realsense2Tracking::getPositionSensorStatus(size_t sens_index) const
 {
@@ -476,24 +656,51 @@ yarp::dev::MAS_status realsense2Tracking::getPositionSensorStatus(size_t sens_in
     return yarp::dev::MAS_status::MAS_OK;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getPositionSensorName(std::size_t sens_index, std::string & name) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    name = m_inertial_sensor_name_prefix + "/" + m_pose_sensor_tag;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getPositionSensorName(size_t sens_index, std::string& name) const
 {
     if (sens_index != 0) { return false; }
     name = m_inertial_sensor_name_prefix + "/" + m_pose_sensor_tag;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getPositionSensorFrameName(std::size_t sens_index, std::string & frameName) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    frameName = m_poseFrameName;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getPositionSensorFrameName(size_t sens_index, std::string& frameName) const
 {
     if (sens_index != 0) { return false; }
     frameName = m_poseFrameName;
     return true;
 }
+#endif
 
-
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getPositionSensorMeasure(std::size_t sens_index, yarp::sig::Vector & xyz, double & timestamp) const
+#else
 bool realsense2Tracking::getPositionSensorMeasure(size_t sens_index, yarp::sig::Vector& xyz, double& timestamp) const
+#endif
 {
-    if (sens_index != 0) { return false; }
+    if (sens_index != 0) {
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_input_out_of_bounds;
+#else
+        return false;
+#endif
+    }
 
     std::lock_guard<std::mutex> guard(m_mutex);
     rs2::frameset dataframe;
@@ -505,7 +712,11 @@ bool realsense2Tracking::getPositionSensorMeasure(size_t sens_index, yarp::sig::
     {
         yCError(REALSENSE2TRACKING) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
         m_lastError = e.what();
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_method_failed;
+#else
         return false;
+#endif
     }
     auto fa = dataframe.first_or_default(RS2_STREAM_POSE);
     rs2::pose_frame pose = fa.as<rs2::pose_frame>();
@@ -517,14 +728,26 @@ bool realsense2Tracking::getPositionSensorMeasure(size_t sens_index, yarp::sig::
     xyz[0] = m_last_pose.translation.x;
     xyz[1] = m_last_pose.translation.y;
     xyz[2] = m_last_pose.translation.z;
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    return yarp::dev::ReturnValue_ok;
+#else
     return true;
+#endif
 }
 
 /* ILinearVelocitySensors methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getNrOfLinearVelocitySensors(std::size_t & nr) const
+{
+    nr = 1;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 size_t realsense2Tracking::getNrOfLinearVelocitySensors() const
 {
     return 1;
 }
+#endif
 
 yarp::dev::MAS_status realsense2Tracking::getLinearVelocitySensorStatus(size_t sens_index) const
 {
@@ -532,24 +755,51 @@ yarp::dev::MAS_status realsense2Tracking::getLinearVelocitySensorStatus(size_t s
     return yarp::dev::MAS_status::MAS_OK;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getLinearVelocitySensorName(std::size_t sens_index, std::string & name) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    name = m_inertial_sensor_name_prefix + "/" + m_pose_sensor_tag;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getLinearVelocitySensorName(size_t sens_index, std::string& name) const
 {
     if (sens_index != 0) { return false; }
     name = m_inertial_sensor_name_prefix + "/" + m_pose_sensor_tag;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getLinearVelocitySensorFrameName(std::size_t sens_index, std::string & frameName) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    frameName = m_poseFrameName;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2Tracking::getLinearVelocitySensorFrameName(size_t sens_index, std::string& frameName) const
 {
     if (sens_index != 0) { return false; }
     frameName = m_poseFrameName;
     return true;
 }
+#endif
 
-
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2Tracking::getLinearVelocitySensorMeasure(std::size_t sens_index, yarp::sig::Vector & xyz, double & timestamp) const
+#else
 bool realsense2Tracking::getLinearVelocitySensorMeasure(size_t sens_index, yarp::sig::Vector& xyz, double& timestamp) const
+#endif
 {
-    if (sens_index != 0) { return false; }
+    if (sens_index != 0) {
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_input_out_of_bounds;
+#else
+        return false;
+#endif
+    }
 
     std::lock_guard<std::mutex> guard(m_mutex);
     rs2::frameset dataframe;
@@ -561,7 +811,11 @@ bool realsense2Tracking::getLinearVelocitySensorMeasure(size_t sens_index, yarp:
     {
         yCError(REALSENSE2TRACKING) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
         m_lastError = e.what();
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_method_failed;
+#else
         return false;
+#endif
     }
     auto fa = dataframe.first_or_default(RS2_STREAM_POSE);
     rs2::pose_frame pose = fa.as<rs2::pose_frame>();
@@ -574,7 +828,11 @@ bool realsense2Tracking::getLinearVelocitySensorMeasure(size_t sens_index, yarp:
     xyz[1] = m_last_pose.velocity.y;
     xyz[2] = m_last_pose.velocity.z;
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    return yarp::dev::ReturnValue_ok;
+#else
     return true;
+#endif
 }
 
 

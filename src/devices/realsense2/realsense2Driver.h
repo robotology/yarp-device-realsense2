@@ -14,6 +14,7 @@
 #include <map>
 #include <mutex>
 
+#include <yarp/conf/version.h>
 #include <yarp/dev/DeviceDriver.h>
 #include <yarp/dev/IFrameGrabberControls.h>
 #include <yarp/dev/IFrameGrabberImage.h>
@@ -57,15 +58,22 @@ public:
     yarp::dev::ReturnValue   setRgbFOV(double horizontalFov, double verticalFov) override;
     yarp::dev::ReturnValue   getRgbMirroring(bool& mirror) override;
     yarp::dev::ReturnValue   setRgbMirroring(bool mirror) override;
-
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    yarp::dev::ReturnValue   getRgbIntrinsicParam(yarp::sig::IntrinsicParams& intrinsic) override;
+#else
     yarp::dev::ReturnValue   getRgbIntrinsicParam(Property& intrinsic) override;
+#endif
     int    getDepthHeight() override;
     int    getDepthWidth() override;
     yarp::dev::ReturnValue   setDepthResolution(int width, int height) override;
     yarp::dev::ReturnValue   getDepthResolution(int &width, int &height) override;
     yarp::dev::ReturnValue   getDepthFOV(double& horizontalFov, double& verticalFov) override;
     yarp::dev::ReturnValue   setDepthFOV(double horizontalFov, double verticalFov) override;
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    yarp::dev::ReturnValue   getDepthIntrinsicParam(yarp::sig::IntrinsicParams& intrinsic) override;
+#else
     yarp::dev::ReturnValue   getDepthIntrinsicParam(Property& intrinsic) override;
+#endif
     yarp::dev::ReturnValue   getDepthAccuracy(double& accuracy) override;
     yarp::dev::ReturnValue   setDepthAccuracy(double accuracy) override;
     yarp::dev::ReturnValue   getDepthClipPlanes(double& nearPlane, double& farPlane) override;
