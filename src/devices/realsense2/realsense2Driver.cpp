@@ -357,12 +357,18 @@ static size_t bytesPerPixel(const rs2_format format)
     return bytes_per_pixel;
 }
 
-static YarpDistortion rsDistToYarpDist(const rs2_distortion dist, const rs2_intrinsics &values)
+static auto rsDistToYarpDist(const rs2_distortion dist, const rs2_intrinsics &values)
 {
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    using distortion_t = yarp::sig::CameraDistortionType;
+#else
+    using distortion_t = YarpDistortion;
+#endif
+
     switch (dist)
     {
     case RS2_DISTORTION_BROWN_CONRADY:
-        return YarpDistortion::YARP_PLUMB_BOB;
+        return distortion_t::YARP_PLUMB_BOB;
     default:
         /*
          * If the coefficient are all zero the image is undistorted. For now is set to plumb bob since all the devices that uses it are configured with plumb bob.
@@ -370,11 +376,11 @@ static YarpDistortion rsDistToYarpDist(const rs2_distortion dist, const rs2_intr
          */
         if (values.coeffs[0] == 0.0 && values.coeffs[1] == 0.0 && values.coeffs[2] == 0.0 && values.coeffs[3] == 0.0 && values.coeffs[4] == 0.0)
         {
-            return YarpDistortion::YARP_DISTORTION_NONE;
+            return distortion_t::YARP_DISTORTION_NONE;
         }
         else
         {
-            return YarpDistortion::YARP_UNSUPPORTED;
+            return distortion_t::YARP_UNSUPPORTED;
         }
     }
 }
@@ -385,9 +391,15 @@ static void settingErrorMsg(const string& error, bool& ret)
     ret = false;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+static bool setIntrinsic(yarp::sig::IntrinsicParams& params, const rs2_intrinsics &values)
+#else
 static bool setIntrinsic(Property& intrinsic, const rs2_intrinsics &values)
+#endif
 {
+#if YARP_VERSION_COMPARE(<, 4, 1, 0)
     yarp::sig::IntrinsicParams params;
+#endif
     params.focalLengthX       = values.fx;
     params.focalLengthY       = values.fy;
     params.principalPointX    = values.ppx;
@@ -399,7 +411,9 @@ static bool setIntrinsic(Property& intrinsic, const rs2_intrinsics &values)
     params.distortionModel.t1 = values.coeffs[2];
     params.distortionModel.t2 = values.coeffs[3];
     params.distortionModel.k3 = values.coeffs[4];
+#if YARP_VERSION_COMPARE(<, 4, 1, 0)
     params.toProperty(intrinsic);
+#endif
     return true;
 }
 
@@ -538,9 +552,9 @@ bool realsense2Driver::initializeRealsenseDevice()
     }
 
     std::string selectedcamera_type;
-    
+
     //Check serialnumbers
-    yCInfo(REALSENSE2) << "Found the following " << devices.size() << " devices:";    
+    yCInfo(REALSENSE2) << "Found the following " << devices.size() << " devices:";
     for (auto&& dev : devices)
     {
         std::string serial = dev.get_info(RS2_CAMERA_INFO_SERIAL_NUMBER);
@@ -551,7 +565,7 @@ bool realsense2Driver::initializeRealsenseDevice()
            selectedcamera_type = name;
         }
     }
-    
+
     if (m_serialnumber!="")
     {
         //Enable only the selected device
@@ -565,14 +579,14 @@ bool realsense2Driver::initializeRealsenseDevice()
         yCInfo(REALSENSE2) << "Waiting for device to become avilable...";
         m_device = device_hub.wait_for_device();
         yCInfo(REALSENSE2) << "...device ready";
-        
+
         // Get the type of the chosen camera
         selectedcamera_type= std::string(m_device.get_info(RS2_CAMERA_INFO_NAME));
     }
 
     //If it is a D405, set the flag. D405 cameras are handled differently
     bool is_d405 = (selectedcamera_type.find("D405") != std::string::npos);
-        
+
     // Extract RGB and depth resolution
     double colorW;
     double colorH;
@@ -881,7 +895,7 @@ bool realsense2Driver::open(Searchable& config)
         }
     }
     m_verbose = config.check("verbose");
-    
+
     if (config.check("serialnumber")) {
         m_serialnumber = config.find("serialnumber").toString();
         yCInfo(REALSENSE2) << "Desired device serialnumber:" << m_serialnumber;
@@ -1043,7 +1057,11 @@ ReturnValue realsense2Driver::setRgbMirroring(bool mirror)
     return ReturnValue::return_code::return_value_error_not_implemented_by_device;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+ReturnValue realsense2Driver::getRgbIntrinsicParam(yarp::sig::IntrinsicParams& intrinsic)
+#else
 ReturnValue realsense2Driver::getRgbIntrinsicParam(Property& intrinsic)
+#endif
 {
     bool b = setIntrinsic(intrinsic, m_color_intrin);
     if (b) {return ReturnValue_ok;}
@@ -1069,7 +1087,11 @@ ReturnValue realsense2Driver::getDepthFOV(double& horizontalFov, double& vertica
     return ReturnValue_ok;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+ReturnValue realsense2Driver::getDepthIntrinsicParam(yarp::sig::IntrinsicParams& intrinsic)
+#else
 ReturnValue realsense2Driver::getDepthIntrinsicParam(Property& intrinsic)
+#endif
 {
     bool b= setIntrinsic(intrinsic, m_depth_intrin);
     if (b) {return ReturnValue_ok;}
@@ -1699,7 +1721,7 @@ ReturnValue realsense2Driver::getMode(cameraFeature_id_t feature, FeatureMode& m
     {
         yCError(REALSENSE2) << "Feature not supported!";
         return ReturnValue::return_code::return_value_error_method_failed;
-    } 
+    }
     float res = 0.0;
     bool ret = true;
     auto f = static_cast<cameraFeature_id_t>(feature);

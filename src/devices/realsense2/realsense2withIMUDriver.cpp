@@ -333,10 +333,18 @@ bool realsense2withIMUDriver::close()
 
 //---------------------------------------------------------------------------------------------------------------
 /* IThreeAxisGyroscopes methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getNrOfThreeAxisGyroscopes(std::size_t & nr) const
+{
+    nr = 1;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 size_t realsense2withIMUDriver::getNrOfThreeAxisGyroscopes() const
 {
     return 1;
 }
+#endif
 
 yarp::dev::MAS_status realsense2withIMUDriver::getThreeAxisGyroscopeStatus(size_t sens_index) const
 {
@@ -344,24 +352,50 @@ yarp::dev::MAS_status realsense2withIMUDriver::getThreeAxisGyroscopeStatus(size_
     return yarp::dev::MAS_status::MAS_OK;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getThreeAxisGyroscopeName(std::size_t sens_index, std::string & name) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    name = m_inertial_sensor_name_prefix + "/" + m_gyro_sensor_tag;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2withIMUDriver::getThreeAxisGyroscopeName(size_t sens_index, std::string& name) const
 {
     if (sens_index != 0) { return false; }
     name = m_inertial_sensor_name_prefix + "/" + m_gyro_sensor_tag;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getThreeAxisGyroscopeFrameName(std::size_t sens_index, std::string & frameName) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    frameName = m_gyroFrameName;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2withIMUDriver::getThreeAxisGyroscopeFrameName(size_t sens_index, std::string& frameName) const
 {
     if (sens_index != 0) { return false; }
     frameName = m_gyroFrameName;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getThreeAxisGyroscopeMeasure(std::size_t sens_index, yarp::sig::Vector & out, double & timestamp) const
+#else
 bool realsense2withIMUDriver::getThreeAxisGyroscopeMeasure(size_t sens_index, yarp::sig::Vector& out, double& timestamp) const
+#endif
 {
     if (sens_index != 0) {
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_input_out_of_bounds;
+#else
         return false;
+#endif
     }
 
     std::lock_guard<std::mutex> guard(realsense2Driver::m_mutex);
@@ -374,7 +408,11 @@ bool realsense2withIMUDriver::getThreeAxisGyroscopeMeasure(size_t sens_index, ya
     {
         yCError(REALSENSE2WITHIMU) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
         m_lastError = e.what();
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_method_failed;
+#else
         return false;
+#endif
     }
     auto fg = dataframe.first(RS2_STREAM_GYRO, RS2_FORMAT_MOTION_XYZ32F);
     rs2::motion_frame gyro = fg.as<rs2::motion_frame>();
@@ -383,16 +421,28 @@ bool realsense2withIMUDriver::getThreeAxisGyroscopeMeasure(size_t sens_index, ya
     out[0] = m_last_gyro.x;
     out[1] = m_last_gyro.y;
     out[2] = m_last_gyro.z;
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    return yarp::dev::ReturnValue_ok;
+#else
     return true;
+#endif
 }
 
 //-------------------------------------------------------------------------------------------------------
 
 /* IThreeAxisLinearAccelerometers methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getNrOfThreeAxisLinearAccelerometers(std::size_t & nr) const
+{
+    nr = 1;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 size_t realsense2withIMUDriver::getNrOfThreeAxisLinearAccelerometers() const
 {
     return 1;
 }
+#endif
 
 yarp::dev::MAS_status realsense2withIMUDriver::getThreeAxisLinearAccelerometerStatus(size_t sens_index) const
 {
@@ -400,21 +450,43 @@ yarp::dev::MAS_status realsense2withIMUDriver::getThreeAxisLinearAccelerometerSt
     return yarp::dev::MAS_status::MAS_OK;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getThreeAxisLinearAccelerometerName(std::size_t sens_index, std::string & name) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    name = m_inertial_sensor_name_prefix + "/" + m_accel_sensor_tag;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2withIMUDriver::getThreeAxisLinearAccelerometerName(size_t sens_index, std::string& name) const
 {
     if (sens_index != 0) { return false; }
     name = m_inertial_sensor_name_prefix + "/" + m_accel_sensor_tag;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getThreeAxisLinearAccelerometerFrameName(std::size_t sens_index, std::string & frameName) const
+{
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    frameName = m_accelFrameName;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2withIMUDriver::getThreeAxisLinearAccelerometerFrameName(size_t sens_index, std::string& frameName) const
 {
     if (sens_index != 0) { return false; }
     frameName = m_accelFrameName;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getThreeAxisLinearAccelerometerMeasure(std::size_t sens_index, yarp::sig::Vector & out, double & timestamp) const
+#else
 bool realsense2withIMUDriver::getThreeAxisLinearAccelerometerMeasure(size_t sens_index, yarp::sig::Vector& out, double& timestamp) const
+#endif
 {
     std::lock_guard<std::mutex> guard(m_mutex);
     rs2::frameset dataframe;
@@ -426,7 +498,11 @@ bool realsense2withIMUDriver::getThreeAxisLinearAccelerometerMeasure(size_t sens
     {
         yCError(REALSENSE2WITHIMU) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
         m_lastError = e.what();
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_method_failed;
+#else
         return false;
+#endif
     }
     auto fa = dataframe.first(RS2_STREAM_ACCEL, RS2_FORMAT_MOTION_XYZ32F);
     rs2::motion_frame accel = fa.as<rs2::motion_frame>();
@@ -435,91 +511,131 @@ bool realsense2withIMUDriver::getThreeAxisLinearAccelerometerMeasure(size_t sens
     out[0] = m_last_accel.x;
     out[1] = m_last_accel.y;
     out[2] = m_last_accel.z;
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    return yarp::dev::ReturnValue_ok;
+#else
     return true;
+#endif
 }
 
 //-------------------------------------------------------------------------------------------------------
 
 /* IOrientationSensors methods */
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getNrOfOrientationSensors(std::size_t & nr) const
+{
+    nr = m_sensor_has_orientation_estimator ? 1 : 0;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 size_t realsense2withIMUDriver::getNrOfOrientationSensors() const
 {
     if (m_sensor_has_orientation_estimator) { return 1; }
     return 0;
 }
+#endif
 
 yarp::dev::MAS_status realsense2withIMUDriver::getOrientationSensorStatus(size_t sens_index) const
 {
-    if (m_sensor_has_orientation_estimator == false) {return yarp::dev::MAS_status::MAS_UNKNOWN; }
+    if (!m_sensor_has_orientation_estimator) {return yarp::dev::MAS_status::MAS_UNKNOWN; }
     if (sens_index != 0) { return yarp::dev::MAS_status::MAS_UNKNOWN; }
     return yarp::dev::MAS_status::MAS_OK;
 }
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getOrientationSensorName(size_t sens_index, std::string& name) const
+{
+    if (!m_sensor_has_orientation_estimator) { return yarp::dev::ReturnValue_error_method_failed; }
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    name = m_inertial_sensor_name_prefix + "/" + m_orientation_sensor_tag;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2withIMUDriver::getOrientationSensorName(size_t sens_index, std::string& name) const
 {
-    if (m_sensor_has_orientation_estimator==false)
-    {
-        return false;
-    }
+    if (!m_sensor_has_orientation_estimator) { return false; }
     if (sens_index != 0) { return false; }
     name = m_inertial_sensor_name_prefix + "/" + m_orientation_sensor_tag;
     return true;
 }
+#endif
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getOrientationSensorFrameName(size_t sens_index, std::string& frameName) const
+{
+    if (!m_sensor_has_orientation_estimator) { return yarp::dev::ReturnValue_error_method_failed; }
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+    frameName = m_orientationFrameName;
+    return yarp::dev::ReturnValue_ok;
+}
+#else
 bool realsense2withIMUDriver::getOrientationSensorFrameName(size_t sens_index, std::string& frameName) const
 {
-    if (m_sensor_has_orientation_estimator == false)
-    {
-        return false;
-    }
+    if (!m_sensor_has_orientation_estimator) { return false; }
     if (sens_index != 0) { return false; }
     frameName = m_orientationFrameName;
     return true;
 }
+#endif
 
-
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+yarp::dev::ReturnValue realsense2withIMUDriver::getOrientationSensorMeasureAsRollPitchYaw(size_t sens_index, yarp::sig::Vector& rpy, double& timestamp) const
+#else
 bool realsense2withIMUDriver::getOrientationSensorMeasureAsRollPitchYaw(size_t sens_index, yarp::sig::Vector& rpy, double& timestamp) const
+#endif
 {
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    if (!m_sensor_has_orientation_estimator) { return yarp::dev::ReturnValue_error_method_failed; }
+    if (sens_index != 0) { return yarp::dev::ReturnValue_error_input_out_of_bounds; }
+#else
+    if (!m_sensor_has_orientation_estimator) { return false; }
     if (sens_index != 0) { return false; }
-    if (m_sensor_has_orientation_estimator)
+#endif
+
+    std::lock_guard<std::mutex> guard(m_mutex);
+    rs2::frameset dataframe;
+    try
     {
-        std::lock_guard<std::mutex> guard(m_mutex);
-        rs2::frameset dataframe;
-        try
-        {
-            dataframe = m_pipeline.wait_for_frames();
-        }
-        catch (const rs2::error& e)
-        {
-            yCError(REALSENSE2WITHIMU) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
-            m_lastError = e.what();
-            return false;
-        }
-        auto motion = dataframe.as<rs2::motion_frame>();
-        if (motion && motion.get_profile().stream_type() == RS2_STREAM_GYRO &&
-                      motion.get_profile().format() == RS2_FORMAT_MOTION_XYZ32F)
-        {
-            // Get the timestamp of the current frame
-            double ts = motion.get_timestamp();
-            // Get gyro measures
-            rs2_vector gyro_data = motion.get_motion_data();
-            // Call function that computes the angle of motion based on the retrieved measures
-            m_rotation_estimator->process_gyro(gyro_data, ts);
-        }
-        // If casting succeeded and the arrived frame is from accelerometer stream
-        if (motion && motion.get_profile().stream_type() == RS2_STREAM_ACCEL &&
-                      motion.get_profile().format() == RS2_FORMAT_MOTION_XYZ32F)
-        {
-            // Get accelerometer measures
-            rs2_vector accel_data = motion.get_motion_data();
-            // Call function that computes the angle of motion based on the retrieved measures
-            m_rotation_estimator->process_accel(accel_data);
-        }
-        float3 theta = m_rotation_estimator->get_theta();
-        rpy.resize(3);
-        rpy[0] = 0 + theta.x * 180.0 / M_PI; //here we can eventually adjust the sign and/or sum an offset
-        rpy[1] = 0 + theta.y * 180.0 / M_PI;
-        rpy[2] = 0 + theta.z * 180.0 / M_PI;
-        return true;
+        dataframe = m_pipeline.wait_for_frames();
     }
-    return false;
+    catch (const rs2::error& e)
+    {
+        yCError(REALSENSE2WITHIMU) << "m_pipeline.wait_for_frames() failed with error:"<< "(" << e.what() << ")";
+        m_lastError = e.what();
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+        return yarp::dev::ReturnValue_error_method_failed;
+#else
+        return false;
+#endif
+    }
+    auto motion = dataframe.as<rs2::motion_frame>();
+    if (motion && motion.get_profile().stream_type() == RS2_STREAM_GYRO &&
+                    motion.get_profile().format() == RS2_FORMAT_MOTION_XYZ32F)
+    {
+        // Get the timestamp of the current frame
+        double ts = motion.get_timestamp();
+        // Get gyro measures
+        rs2_vector gyro_data = motion.get_motion_data();
+        // Call function that computes the angle of motion based on the retrieved measures
+        m_rotation_estimator->process_gyro(gyro_data, ts);
+    }
+    // If casting succeeded and the arrived frame is from accelerometer stream
+    if (motion && motion.get_profile().stream_type() == RS2_STREAM_ACCEL &&
+                    motion.get_profile().format() == RS2_FORMAT_MOTION_XYZ32F)
+    {
+        // Get accelerometer measures
+        rs2_vector accel_data = motion.get_motion_data();
+        // Call function that computes the angle of motion based on the retrieved measures
+        m_rotation_estimator->process_accel(accel_data);
+    }
+    float3 theta = m_rotation_estimator->get_theta();
+    rpy.resize(3);
+    rpy[0] = 0 + theta.x * 180.0 / M_PI; //here we can eventually adjust the sign and/or sum an offset
+    rpy[1] = 0 + theta.y * 180.0 / M_PI;
+    rpy[2] = 0 + theta.z * 180.0 / M_PI;
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
+    return yarp::dev::ReturnValue_ok;
+#else
+    return true;
+#endif
 }
